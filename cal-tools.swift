@@ -1173,6 +1173,13 @@ guard let subcommand = parsedArgs.subcommand else {
     exitError("validation_error", "Usage: cal-tools <calendars|events|event|create|update|delete|search|availability|watch> [options]")
 }
 
+// Checked before asking for calendar access: the access request waits for someone to answer it,
+// so a mistyped command would hang where nobody can, such as over SSH or on a CI runner.
+let knownSubcommands = ["calendars", "events", "event", "create", "update", "delete", "search", "availability", "watch"]
+guard knownSubcommands.contains(subcommand) else {
+    exitError("validation_error", "Unknown command: \(subcommand). Use: \(knownSubcommands.joined(separator: ", "))")
+}
+
 // `watch` never completes: it observes EventKit and streams NDJSON until killed. Every other
 // subcommand exits from inside its command function.
 let isLongRunning = subcommand == "watch"
